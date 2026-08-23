@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康自测中心</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        /* ===== 首页 ===== */
+        .home-page { text-align: center; padding-top: 40px; }
+        .home-title { font-size: 2.5rem; color: white; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .home-subtitle { color: rgba(255,255,255,0.85); font-size: 1rem; margin-bottom: 40px; }
+
+        .start-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 18px 70px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+
+        .test-flow-info {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+        .test-flow-info h3 { color: white; margin-bottom: 15px; font-size: 1.1rem; }
+        .flow-steps {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .flow-step {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        .flow-arrow { color: white; font-size: 1.2rem; line-height: 40px; }
+
+        /* ===== 测试页面 ===== */
+        .test-page {
+            display: none;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+        .test-header {
+            background: white;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .test-header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .test-header-title { font-size: 1.1rem; font-weight: 600; color: #1f2937; }
+        .progress-text { font-size: 0.85rem; color: #6b7280; }
+        .progress-bar {
+            max-width: 800px;
+            margin: 0 auto;
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.4s ease;
+            border-radius: 2px;
+        }
+
+        .questions-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .question-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+        }
+        .question-card.completed { border-left: 4px solid #10b981; }
+
+        .question-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+        .question-text {
+            font-size: 1rem;
+            color: #1f2937;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        .option:hover { border-color: #a5b4fc; background: #f5f3ff; }
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+            box-shadow: 0 2px 12px rgba(102, 126, 234, 0.2);
+        }
+        .option-score {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #6b7280;
+            margin-right: 12px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .option.selected .option-score { color: white; }
+        .option-label { font-size: 0.95rem; color: #4b5563; }
+        .option.selected .option-label { color: #1f2937; font-weight: 500; }
+
+        .submit-section { text-align: center; padding: 30px 20px 60px; }
+        .submit-btn {
+            color: white;
+            border: none;
+            padding: 16px 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0,0,0,0.3); }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== 最终汇总结果页 ===== */
+        .summary-page {
+            display: none;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+        .summary-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .summary-title { font-size: 1.8rem; margin-bottom: 10px; }
+        .summary-subtitle { opacity: 0.85; font-size: 1rem; }
+
+        .summary-body { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+
+        .summary-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .overview-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-top: 4px solid;
+        }
+        .overview-card.sas-border { border-top-color: #10b981; }
+        .overview-card.sds-border { border-top-color: #8b5cf6; }
+        .overview-card.scl-border { border-top-color: #3b82f6; }
+
+        .overview-score { font-size: 2.2rem; font-weight: 700; margin: 8px 0; }
+        .overview-score.sas-text { color: #059669; }
+        .overview-score.sds-text { color: #7c3aed; }
+        .overview-score.scl-text { color: #2563eb; }
+
+        .overview-level {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .detail-section { margin-bottom: 30px; }
+        .detail-section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: white;
+        }
+        .detail-section-title.sas-bg { background: linear-gradient(135deg, #10b981, #34d399); }
+        .detail-section-title.sds-bg { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .detail-section-title.scl-bg { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+
+        .detail-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .detail-row {
+            display: flex;
+            padding: 14px 18px;
+            border-bottom: 1px solid #f3f4f6;
+            align-items: flex-start;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-row.header {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+        .detail-q-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            margin-right: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .detail-q-text {
+            flex: 1;
+            color: #374151;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            padding-right: 12px;
+        }
+        .detail-answer {
+            text-align: right;
+            flex-shrink: 0;
+            min-width: 140px;
+        }
+        .detail-answer-score {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .detail-answer-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-bottom: 40px;
+        }
+        .action-btn {
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .action-btn.secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        .action-btn:hover { transform: translateY(-2px); }
+
+        .disclaimer {
+            text-align: center;
+            padding: 20px;
+            color: #9ca3af;
+            font-size: 0.8rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 640px) {
+            .home-title { font-size: 1.8rem; }
+            .question-card { padding: 18px; }
+            .detail-row { flex-direction: column; }
+            .detail-answer { text-align: left; margin-top: 8px; }
+            .flow-arrow { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 首页 ===== -->
+<div class="home-page" id="homePage">
+    <div class="container">
+        <h1 class="home-title">🧠 心理健康自测中心</h1>
+        <p class="home-subtitle">专业心理量表 · 快速自评 · 科学参考</p>
+
+        <div class="test-flow-info">
+            <h3>📋 测试流程（约10分钟）</h3>
+            <div class="flow-steps">
+                <span class="flow-step">💚 SAS 焦虑量表</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">💜 SDS 抑郁量表</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">💙 SCL-90 心理量表</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">📊 汇总报告</span>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="startFullTest()">开始测试</button>
+
+        <p class="disclaimer" style="color:rgba(255,255,255,0.6);">
+            注：本测试仅供参考，不能替代专业医疗诊断。如有严重困扰，请及时寻求专业心理医生的帮助。
+        </p>
+    </div>
+</div>
+
+<!-- ===== 测试页面 ===== -->
+<div class="test-page" id="testPage">
+    <div class="test-header">
+        <div class="test-header-content">
+            <div style="font-size:0.85rem;color:#6b7280;">
+                <span id="testOrderInfo">1 / 3</span>
+            </div>
+            <div class="test-header-title" id="testTitle">焦虑自测量表</div>
+            <div class="progress-text"><span id="answeredCount">0</span> / <span id="totalCount">10</span></div>
+        </div>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div class="questions-container" id="questionsContainer"></div>
+    <div class="submit-section" id="submitSection">
+        <button class="submit-btn" id="submitBtn" onclick="nextStep()" disabled>下一步</button>
+    </div>
+</div>
+
+<!-- ===== 最终汇总结果页 ===== -->
+<div class="summary-page" id="summaryPage">
+    <div class="summary-header">
+        <div class="summary-title">📊 心理健康综合评估报告</div>
+        <div class="summary-subtitle">三个量表测试结果汇总</div>
+    </div>
+    <div class="summary-body" id="summaryBody"></div>
+    <div class="action-buttons">
+        <button class="action-btn primary" onclick="goHome()">返回首页</button>
+        <button class="action-btn secondary" onclick="retakeAll()">重新测试</button>
+    </div>
+    <p class="disclaimer">
+        ⚠️ 免责声明：本测试结果仅供参考和自查使用，不能作为医学诊断依据。如果您感到严重的心理不适，请及时前往正规医院心理科或精神科就诊，寻求专业医生的帮助。
+    </p>
+</div>
+
+<script>
+// ===== 量表数据 =====
+const tests = {
+    sas: {
+        name: '焦虑自测量表 (SAS)',
+        shortName: '焦虑 (SAS)',
+        color: '#10b981',
+        gradient: 'linear-gradient(135deg, #667eea, #764ba2)',
+        progressColor: 'linear-gradient(90deg, #10b981, #34d399)',
+        questions: [
+            '经常觉得胸闷气短，喘不过气',
+            '经常觉得胸闷，心跳得很快',
+            '感到口干、发抖、尿频尿急、出汗',
+            '觉得呼吸急促，失控感，有时候有濒死感',
+            '经常过分担心，提心吊胆，坐立不安',
+            '很容易紧张或着急',
+            '晚上睡觉易惊醒、失眠多梦',
+            '感到手脚麻木，有刺痛感',
+            '感觉容易衰弱和疲乏',
+            '经常因为胃痛和消化不良而苦恼'
+        ],
+        options: [
+            { score: 1, label: '没有或很少时间' },
+            { score: 2, label: '小部分时间' },
+            { score: 3, label: '相当多时间' },
+            { score: 4, label: '绝大部分或全部时间' }
+        ],
+        levels: [
+            { max: 20, label: '正常范围', bg: '#10b981', desc: '您的焦虑水平在正常范围内，心态较为平和。建议保持良好的生活习惯，适当运动，维持积极心态。' },
+            { max: 26, label: '轻度焦虑', bg: '#f59e0b', desc: '您可能存在轻度焦虑倾向。建议关注自身情绪变化，尝试放松训练、深呼吸练习，保持规律作息。' },
+            { max: 33, label: '中度焦虑', bg: '#f97316', desc: '您可能存在中度焦虑症状。建议尽快寻求心理咨询师或专业医生的帮助，同时配合运动、冥想等自我调节方法。' },
+            { max: 40, label: '重度焦虑', bg: '#ef4444', desc: '您的焦虑症状较为严重，强烈建议尽快前往医院心理科或精神科就诊，接受专业评估和治疗。' }
+        ]
+    },
+    sds: {
+        name: '抑郁症自测量表 (SDS)',
+        shortName: '抑郁 (SDS)',
+        color: '#7c3aed',
+        progressColor: 'linear-gradient(90deg, #7c3aed, #a78bfa)',
+        questions: [
+            '经常觉得闷闷不乐，情绪低沉',
+            '觉得一天中早晨最好（晨重夜轻）',
+            '不自觉的一阵阵哭出来，想哭，易哭',
+            '食欲减退，不想吃饭，体重减轻',
+            '晚上的睡眠质量不好',
+            '经常无缘无故地感到疲倦',
+            '头脑混沌，觉得思考事情困难',
+            '觉得不安，心很难平静下来',
+            '对未来不抱有什么希望，悲观厌世，有自杀念头',
+            '易激惹，比平常容易生气激动'
+        ],
+        options: [
+            { score: 1, label: '没有或很少时间' },
+            { score: 2, label: '小部分时间' },
+            { score: 3, label: '相当多时间' },
+            { score: 4, label: '绝大部分或全部时间' }
+        ],
+        levels: [
+            { max: 20, label: '正常范围', bg: '#10b981', desc: '您的情绪状态良好，没有明显的抑郁倾向。继续保持积极的生活方式和社交活动。' },
+            { max: 26, label: '轻度抑郁', bg: '#f59e0b', desc: '您可能有轻度抑郁情绪。建议多与亲友交流，参加户外活动，培养兴趣爱好。如情绪持续低落建议咨询心理医生。' },
+            { max: 33, label: '中度抑郁', bg: '#f97316', desc: '您可能存在中度抑郁症状。建议尽快预约心理咨询师进行评估，必要时在医生指导下接受治疗。' },
+            { max: 40, label: '重度抑郁', bg: '#ef4444', desc: '您的抑郁症状较为严重，请务必尽快前往医院心理科或精神科就诊。请相信专业治疗可以帮助您，不要放弃希望。' }
+        ]
+    },
+    scl: {
+        name: '心理健康测试量表 (SCL-90)',
+        shortName: '心理健康 (SCL-90)',
+        color: '#2563eb',
+        progressColor: 'linear-gradient(90deg, #2563eb, #60a5fa)',
+        questions: [
+            '想事情或做事时常常无故走神，注意力难以集中',
+            '常常失眠，或入睡困难，或浅睡多梦，次日感到精力不足',
+            '处于敏感、紧张、焦虑的心境之中，心情抑郁',
+            '情绪低落，感到生活道路上有太多的挫折和困难',
+            '对什么事情都提不起来兴趣，容易哭泣',
+            '最近看什么都不顺眼，心烦，动不动就发脾气、摔东西',
+            '有想打人或者伤害他人的冲动',
+            '当别人看着自己或者谈论自己的时候，感到不自在',
+            '有时常常不明原因地感到疲劳，浑身乏力，肢体有麻木感',
+            '感觉恶心，胃部不舒服'
+        ],
+        options: [
+            { score: 1, label: '没有（无症状）' },
+            { score: 2, label: '很轻（有该症状，但并无实际影响）' },
+            { score: 3, label: '中度（自觉有该症状，对日常生活有一定影响）' },
+            { score: 4, label: '偏重（自觉常有该症状，对日常生活影响较大）' }
+        ],
+        levels: [
+            { max: 16, label: '心理健康', bg: '#10b981', desc: '您的心理健康状况良好，各项心理指标处于正常范围。请继续保持健康的生活方式。' },
+            { max: 22, label: '轻度异常', bg: '#f59e0b', desc: '您存在部分轻度心理不适，建议适当调整生活节奏，增加休息和娱乐时间，关注心理健康。' },
+            { max: 30, label: '中度异常', bg: '#f97316', desc: '您的心理健康状况需要关注，多项指标提示中度异常。建议尽快寻求心理咨询师的专业帮助。' },
+            { max: 40, label: '重度异常', bg: '#ef4444', desc: '您的心理健康状况提示较为严重的异常，强烈建议尽快前往专业医疗机构进行全面的心理评估和诊断。' }
+        ]
+    }
+};
+
+const testOrder = ['sas', 'sds', 'scl'];
+let currentTestIndex = 0;
+let currentAnswers = {};
+let allAnswers = {};  // { sas: {0: score, ...}, sds: {...}, scl: {...} }
+
+// ===== 开始完整测试 =====
+function startFullTest() {
+    currentTestIndex = 0;
+    allAnswers = {};
+    loadTest(testOrder[0]);
+}
+
+// ===== 加载某个量表 =====
+function loadTest(testId) {
+    currentAnswers = {};
+    const test = tests[testId];
+    const isLast = currentTestIndex === testOrder.length - 1;
+
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('summaryPage').style.display = 'none';
+    document.getElementById('testPage').style.display = 'block';
+
+    document.getElementById('testOrderInfo').textContent = `${currentTestIndex + 1} / 3`;
+    document.getElementById('testTitle').textContent = test.name;
+    document.getElementById('totalCount').textContent = test.questions.length;
+    document.getElementById('answeredCount').textContent = '0';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressFill').style.background = test.progressColor;
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('submitBtn').textContent = isLast ? '查看结果' : '下一量表 →';
+
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+
+    test.questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${idx}`;
+
+        let optionsHtml = '';
+        test.options.forEach((opt) => {
+            optionsHtml += `
+                <div class="option" onclick="selectOption(${idx}, ${opt.score}, this)">
+                    <div class="option-score" style="font-size:0.85rem;">${opt.score}分</div>
+                    <div class="option-label">${opt.label}</div>
+                </div>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="question-text">
+                <span class="question-number" style="background:${test.color}">${idx + 1}</span>
+                ${q}
+            </div>
+            <div class="options">${optionsHtml}</div>
+        `;
+
+        container.appendChild(card);
+    });
+
+    window.scrollTo(0, 0);
+}
+
+// ===== 选择选项 =====
+function selectOption(questionIdx, score, element) {
+    currentAnswers[questionIdx] = score;
+
+    const card = document.getElementById(`question-${questionIdx}`);
+    card.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+    card.classList.add('completed');
+
+    const test = tests[testOrder[currentTestIndex]];
+    const answered = Object.keys(currentAnswers).length;
+    const progress = (answered / test.questions.length) * 100;
+
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('progressFill').style.width = progress + '%';
+
+    if (answered === test.questions.length) {
+        document.getElementById('submitBtn').disabled = false;
+    }
+}
+
+// ===== 下一步 =====
+function nextStep() {
+    const testId = testOrder[currentTestIndex];
+    allAnswers[testId] = { ...currentAnswers };
+
+    if (currentTestIndex < testOrder.length - 1) {
+        currentTestIndex++;
+        loadTest(testOrder[currentTestIndex]);
+    } else {
+        showSummary();
+    }
+}
+
+// ===== 显示汇总结果 =====
+function showSummary() {
+    document.getElementById('testPage').style.display = 'none';
+    document.getElementById('summaryPage').style.display = 'block';
+
+    let overviewHtml = '';
+    let detailHtml = '';
+
+    for (const testId of testOrder) {
+        const test = tests[testId];
+        const answers = allAnswers[testId] || {};
+        let totalScore = 0;
+        Object.values(answers).forEach(s => totalScore += s);
+        const maxScore = test.questions.length * 4;
+
+        // 确定等级
+        let level = test.levels[0];
+        for (const l of test.levels) {
+            if (totalScore <= l.max) { level = l; break; }
+        }
+
+        // 概览卡片
+        overviewHtml += `
+            <div class="overview-card ${testId}-border">
+                <div style="font-size:0.9rem;color:#6b7280;margin-bottom:4px;">${test.shortName}</div>
+                <div class="overview-score ${testId}-text">${totalScore}<span style="font-size:1rem;color:#9ca3af;"> / ${maxScore}</span></div>
+                <span class="overview-level" style="background:${level.bg}">${level.label}</span>
+            </div>
+        `;
+
+        // 详细表格
+        let rowsHtml = '';
+        test.questions.forEach((q, idx) => {
+            const score = answers[idx] || 0;
+            const opt = test.options.find(o => o.score === score) || { label: '未作答' };
+            const scoreColor = score >= 3 ? '#ef4444' : (score === 2 ? '#f59e0b' : '#10b981');
+
+            rowsHtml += `
+                <div class="detail-row">
+                    <div class="detail-q-num" style="background:${test.color}">${idx + 1}</div>
+                    <div class="detail-q-text">${q}</div>
+                    <div class="detail-answer">
+                        <div class="detail-answer-score" style="color:${scoreColor}">${score}分</div>
+                        <div class="detail-answer-label">${opt.label}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        detailHtml += `
+            <div class="detail-section">
+                <div class="detail-section-title ${testId}-bg">
+                    ${testId === 'sas' ? '💚' : testId === 'sds' ? '💜' : '💙'} ${test.name}
+                    <span style="font-size:0.85rem;font-weight:400;opacity:0.9;margin-left:10px;">总分 ${totalScore} / ${maxScore} — ${level.label}</span>
+                </div>
+                <div class="detail-table">
+                    <div class="detail-row header">
+                        <div style="width:40px;">题号</div>
+                        <div style="flex:1;">症状描述</div>
+                        <div style="width:160px;text-align:right;">您的选择</div>
+                    </div>
+                    ${rowsHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    document.getElementById('summaryBody').innerHTML = `
+        <div class="summary-overview">${overviewHtml}</div>
+        ${detailHtml}
+    `;
+
+    window.scrollTo(0, 0);
+}
+
+// ===== 返回首页 =====
+function goHome() {
+    document.getElementById('testPage').style.display = 'none';
+    document.getElementById('summaryPage').style.display = 'none';
+    document.getElementById('homePage').style.display = 'block';
+    currentTestIndex = 0;
+    currentAnswers = {};
+    allAnswers = {};
+    window.scrollTo(0, 0);
+}
+
+// ===== 重新测试 =====
+function retakeAll() {
+    startFullTest();
+}
+</script>
+
+</body>
+</html>
